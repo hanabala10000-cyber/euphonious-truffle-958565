@@ -7,7 +7,7 @@ import { ideas, supports } from "../../db/schema.ts";
 
 const TOP_LIMIT = 100;
 const CATEGORIES = ["Shkollë", "Mjedis", "Komunitet", "Teknologji", "Shëndet", "Kulturë", "Sport", "Tjetër"];
-const anthropic = new Anthropic();
+const anthropic = () => new Anthropic();
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
 
@@ -62,7 +62,7 @@ type Review = {
 
 async function reviewIdea(text: string, existing: { id: number; title: string; description: string }[]): Promise<Review> {
   const list = existing.map((e) => `#${e.id}: ${e.title} — ${e.description}`).join("\n") || "(ende asnjë ide)";
-  const msg = await anthropic.messages.create({
+  const msg = await anthropic().messages.create({
     model: "claude-sonnet-5-5",
     max_tokens: 1024,
     tool_choice: { type: "tool", name: "review_idea" },
