@@ -2,7 +2,7 @@ import type { Config, Context } from "@netlify/server";
 import Anthropic from "@anthropic-ai/sdk";
 import { createHash } from "node:crypto";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
-import { db } from "../../db/index.ts";
+import { db, ensureDatabase } from "../../db/index.ts";
 import { ideas, supports } from "../../db/schema.ts";
 
 const TOP_LIMIT = 100;
@@ -261,6 +261,7 @@ async function supportIdea(id: number, context: Context) {
 export default async (req: Request, context: Context) => {
   const { pathname } = new URL(req.url);
   try {
+    await ensureDatabase();
     if (pathname === "/api/ideas") {
       if (req.method === "GET") return json(await listIdeas(req));
       if (req.method === "POST") return await submitIdea(req);
