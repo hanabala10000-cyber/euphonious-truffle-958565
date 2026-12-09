@@ -1,0 +1,28 @@
+{
+  "name": "repo",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://x-access-token:eyJ0eXAiOiJKV1QiLCJraWQiOiJwRFpsK3MrTmZBTVBCeExqdXlka0dYK2JYV01xbFprc1U1RW1DUE1mQXVnIiwiYWxnIjoiSFMyNTYifQ.eyJzY29wZSI6InJlcG86NDE3Y2QyZmEtODY3MC00MTZhLWE2NTAtZDhmOGMzNWUzMDMyOndyaXRlIiwicmVwb19zbHVnIjoiaGFuYS1iYWxhLWJpcjJiMmkvZXVwaG9uaW91cy10cnVmZmxlLTk1ODU2NSIsImV4cCI6MTc5Njc1NTEyMiwiaWF0IjoxNzk2NzUxNTIyfQ.Mix3JDf4bmZPY3PcLhWOt5dqqc0Mh9kYEWLa36gGQS0@hgit.services-prod.nsvcs.net/hana-bala-bir2b2i/euphonious-truffle-958565.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.18.0",
+    "@netlify/database": "^2.0.4",
+    "@netlify/server": "^0.1.6",
+    "drizzle-orm": "^1.0.0-beta.22"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "drizzle-kit": "^1.0.0-beta.22",
+    "typescript": "^7.0.2"
+  }
+}

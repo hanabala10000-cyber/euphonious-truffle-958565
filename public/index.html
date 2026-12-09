@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratori i ideve · 100 idetë kryesore</title>
+<meta name="description" content="Dërgo idenë tënde. AI e rregullon, kontrollon që të mos përsëritet dhe e shton te 100 idetë kryesore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f4f1e8; --card:#fffdf7; --ink:#14251e; --muted:#5b6b62; --line:#ddd6c4;
+  --forest:#123a2e; --forest-2:#1d5442; --mint:#cfeedd; --sun:#f2b544; --coral:#e8664a;
+  --radius:22px; --shadow:0 1px 0 rgba(20,37,30,.05),0 18px 40px -24px rgba(20,37,30,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;z-index:0;
+  background-image:radial-gradient(rgba(20,37,30,.08) 1px,transparent 1px);background-size:22px 22px}
+.wrap{position:relative;z-index:1;max-width:1120px;margin:auto;padding:28px 20px 80px}
+h1,h2,h3,.serif{font-family:Fraunces,Georgia,serif;letter-spacing:-.02em}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;background:var(--forest);color:#f4f1e8;border-radius:32px;padding:clamp(28px,6vw,72px);
+  display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}
+.hero::after{content:"";position:absolute;right:-120px;top:-120px;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,var(--sun),transparent 60%);opacity:.35}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--mint)}
+.hero h1{font-size:clamp(44px,8vw,96px);line-height:.92;margin:14px 0 18px;font-weight:800}
+.hero h1 em{font-style:italic;font-weight:400;color:var(--sun)}
+.hero p{max-width:46ch;color:#d5e4dc;margin:0;font-size:18px}
+.meter{position:relative;z-index:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:24px}
+.meter .big{font-family:Fraunces,serif;font-size:64px;line-height:1;font-weight:800}
+.meter .big small{font-size:22px;color:#a9c5b7;font-weight:400}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.12);margin:16px 0 12px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--mint),var(--sun));border-radius:inherit;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.meter p{font-size:14px;color:#a9c5b7}
+
+/* Submit */
+.submit{margin:-36px 20px 0;position:relative;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);
+  padding:clamp(20px,4vw,36px);display:grid;grid-template-columns:1fr 280px;gap:28px}
+.submit h2{margin:0 0 4px;font-size:28px}
+.submit .hint{margin:0 0 16px;color:var(--muted)}
+textarea{width:100%;min-height:120px;resize:vertical;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;background:#fff;transition:border-color .2s}
+textarea:focus,input:focus{border-color:var(--forest-2);outline:none}
+.row{display:flex;gap:12px;margin-top:12px;flex-wrap:wrap}
+.row input{flex:1;min-width:180px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.btn{border:0;border-radius:14px;padding:12px 22px;background:var(--forest);color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:10px;transition:transform .15s,background .2s}
+.btn:hover{background:var(--forest-2);transform:translateY(-1px)}
+.btn[disabled]{opacity:.7;cursor:progress;transform:none}
+.spin{width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite;display:none}
+.btn[disabled] .spin{display:block}
+@keyframes s{to{transform:rotate(360deg)}}
+.count{font-size:13px;color:var(--muted);text-align:right;margin-top:6px}
+.how{border-left:1px dashed var(--line);padding-left:28px}
+.how h3{font-size:15px;font-family:inherit;letter-spacing:0;text-transform:uppercase;font-weight:600;color:var(--muted);margin:4px 0 14px}
+.how ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:h}
+.how li{counter-increment:h;display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:15px}
+.how li::before{content:counter(h);width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--forest);display:grid;place-items:center;font-weight:600;font-size:14px}
+.result{margin-top:16px;border-radius:16px;padding:16px 18px;display:none;animation:in .4s ease}
+.result.show{display:block}
+.result.new{background:#e6f6ec;border:1px solid #9fd8b6}
+.result.duplicate{background:#fff4dc;border:1px solid #f0cf86}
+.result.rejected,.result.error{background:#fde8e3;border:1px solid #f1b2a3}
+.result strong{display:block;font-family:Fraunces,serif;font-size:19px;margin-bottom:2px}
+.result a{color:inherit;font-weight:600}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+/* Toolbar */
+.list-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin:72px 0 20px}
+.list-head h2{font-size:clamp(32px,5vw,52px);margin:0;line-height:1}
+.list-head p{margin:6px 0 0;color:var(--muted)}
+.search{border:1.5px solid var(--line);border-radius:99px;padding:11px 18px;background:var(--card);min-width:260px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:99px;padding:7px 15px;font-size:14px;font-weight:500;transition:all .2s}
+.chip:hover{border-color:var(--forest-2)}
+.chip[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#fff}
+
+/* Cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.idea{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px 20px;
+  display:flex;flex-direction:column;gap:10px;transition:transform .25s,box-shadow .25s;animation:in .5s ease both}
+.idea:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.idea.flash{box-shadow:0 0 0 3px var(--sun),var(--shadow)}
+.idea .top{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.rank{font-family:Fraunces,serif;font-weight:800;font-size:44px;line-height:.9;color:var(--line)}
+.idea:nth-child(1) .rank{color:var(--sun)}
+.idea:nth-child(2) .rank{color:#b9c4bf}
+.idea:nth-child(3) .rank{color:#d29a6e}
+.tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:99px;background:var(--mint);color:var(--forest)}
+.tag[data-c="Mjedis"]{background:#d9efc9;color:#2f5317}
+.tag[data-c="Shkollë"]{background:#dbe6fb;color:#22407a}
+.tag[data-c="Teknologji"]{background:#e6defa;color:#46307e}
+.tag[data-c="Shëndet"]{background:#fbdcd6;color:#8a2f1e}
+.tag[data-c="Kulturë"]{background:#fbe8c8;color:#7a4a0b}
+.tag[data-c="Sport"]{background:#d3f1ef;color:#145a55}
+.tag[data-c="Tjetër"]{background:#ebe6da;color:#5a523f}
+.idea h3{margin:0;font-size:23px;line-height:1.15}
+.idea p{margin:0;color:var(--muted)}
+.idea details{border-top:1px dashed var(--line);padding-top:10px;margin-top:auto}
+.idea summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--forest-2);list-style:none}
+.idea summary::before{content:"→ "}
+.idea details[open] summary::before{content:"↓ "}
+.idea details p{margin-top:8px;font-size:15px;color:var(--ink)}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.support{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-weight:600;font-size:14px;transition:all .2s}
+.support:hover{border-color:var(--coral);color:var(--coral)}
+.support[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
+.support svg{width:16px;height:16px}
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--radius)}
+.skeleton{height:220px;border-radius:var(--radius);background:linear-gradient(90deg,#ece7da 0%,#f7f3ea 50%,#ece7da 100%);background-size:200% 100%;animation:sh 1.4s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.queue{margin-top:56px;background:transparent;border:1.5px dashed var(--line);border-radius:var(--radius);padding:20px 24px}
+.queue summary{cursor:pointer;font-family:Fraunces,serif;font-size:22px}
+.queue p{color:var(--muted)}
+.queue .grid{margin-top:16px}
+footer{text-align:center;color:var(--muted);font-size:14px;margin-top:64px}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .submit{grid-template-columns:1fr;margin:-28px 8px 0}
+  .how{border-left:0;border-top:1px dashed var(--line);padding:20px 0 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="eyebrow">Projekte për të ardhmen</span>
+      <h1>Laboratori<br>i <em>ideve</em></h1>
+      <p>Çdokush mund të dërgojë një ide. Inteligjenca artificiale e rregullon, kontrollon që të mos përsëritet dhe e shton te 100 idetë kryesore.</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="big"><span id="filled">–</span><small> / 100</small></div>
+      <div class="bar"><span id="barFill"></span></div>
+      <p id="meterText">Duke ngarkuar…</p>
+    </div>
+  </header>
+
+  <section class="submit" aria-labelledby="sendTitle">
+    <form id="form">
+      <h2 id="sendTitle">Dërgo idenë tënde</h2>
+      <p class="hint">Shkruaje me fjalët e tua — AI e kthen në një ide të qartë me hapin e parë.</p>
+      <label class="visually" for="text" hidden>Ideja</label>
+      <textarea id="text" maxlength="1000" required placeholder="P.sh. Të mbjellim pemë frutore në oborrin e shkollës dhe secila klasë të kujdeset për një pemë…"></textarea>
+      <div class="count"><span id="chars">0</span> / 1000</div>
+      <div class="row">
+        <input id="author" maxlength="60" placeholder="Emri yt (jo i detyrueshëm)" aria-label="Emri yt">
+        <button class="btn" id="send" type="submit"><span class="spin" aria-hidden="true"></span><span id="sendLabel">Dërgo idenë</span></button>
+      </div>
+      <div class="result" id="result" role="status"></div>
+    </form>
+    <aside class="how">
+      <h3>Si funksionon</h3>
+      <ol>
+        <li>Dërgon idenë — ajo ruhet menjëherë.</li>
+        <li>AI e krahason me të gjitha idetë e tjera. Nëse ekziston, ideja jote i jep mbështetje asaj.</li>
+        <li>Idetë unike rregullohen dhe renditen sipas mbështetjes. Vetëm 100 më të mirat hyjnë në listë.</li>
+      </ol>
+    </aside>
+  </section>
+
+  <div class="list-head" id="lista">
+    <div>
+      <h2>100 idetë kryesore</h2>
+      <p>Renditur sipas mbështetjes. Asnjë ide nuk përsëritet.</p>
+    </div>
+    <input id="q" class="search" type="search" placeholder="Kërko një ide…" aria-label="Kërko ide">
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filtro sipas kategorisë"></div>
+  <p id="num" aria-live="polite" hidden></p>
+  <section class="grid" id="grid" aria-label="Idetë kryesore">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </section>
+
+  <details class="queue" id="queue" hidden>
+    <summary>Në pritje (<span id="qCount">0</span>)</summary>
+    <p>Ide unike që ende nuk kanë mbështetje të mjaftueshme për të hyrë te 100 kryesoret. Mbështeti që të ngjiten!</p>
+    <div class="grid" id="qGrid"></div>
+  </details>
+
+  <footer>Laboratori i ideve · Idetë rregullohen nga AI</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const CATS = ["Të gjitha","Shkollë","Mjedis","Komunitet","Teknologji","Shëndet","Kulturë","Sport","Tjetër"];
+let data = { top: [], waiting: [], limit: 100 };
+let cat = "Të gjitha";
+let supported = new Set();
+try { supported = new Set(JSON.parse(localStorage.getItem("ide-mbeshtetur") || "[]")); } catch {}
+const saveSupported = () => { try { localStorage.setItem("ide-mbeshtetur", JSON.stringify([...supported])); } catch {} };
+
+const heart = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2.3 4.5 6 4.5c2.1 0 3.4 1.1 4 2.1.6-1 1.9-2.1 4-2.1 3.7 0 5.6 3.9 4 7.2C19.5 16.4 12 21 12 21z"/></svg>';
+
+function el(tag, attrs = {}, text) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function card(idea, rank) {
+  const a = el("article", { class: "idea", id: "ide-" + idea.id });
+  a.style.animationDelay = Math.min(rank, 12) * 30 + "ms";
+  const top = el("div", { class: "top" });
+  top.append(el("span", { class: "rank", "aria-label": "Vendi " + rank }, String(rank).padStart(2, "0")), el("span", { class: "tag", "data-c": idea.category }, idea.category));
+  a.append(top, el("h3", {}, idea.title), el("p", {}, idea.description));
+  if (idea.firstStep) {
+    const d = el("details");
+    d.append(el("summary", {}, "Hapi i parë"), el("p", {}, idea.firstStep));
+    a.append(d);
+  }
+  const foot = el("div", { class: "foot" });
+  foot.append(el("span", {}, idea.author ? "nga " + idea.author : ""));
+  const b = el("button", { class: "support", type: "button" });
+  const paint = () => {
+    const on = supported.has(idea.id);
+    b.setAttribute("aria-pressed", on);
+    b.setAttribute("aria-label", (on ? "E ke mbështetur" : "Mbështet") + " · " + idea.supporters + " mbështetës");
+    b.innerHTML = heart + "<span>" + idea.supporters + "</span>";
+  };
+  paint();
+  b.onclick = async () => {
+    if (supported.has(idea.id)) return;
+    b.disabled = true;
+    try {
+      const r = await fetch(`/api/ideas/${idea.id}/support`, { method: "POST" });
+      const j = await r.json();
+      if (r.ok) { idea.supporters = j.supporters; supported.add(idea.id); saveSupported(); paint(); }
+    } finally { b.disabled = false; }
+  };
+  foot.append(b);
+  a.append(foot);
+  return a;
+}
+
+function matches(i) {
+  const q = $("q").value.trim().toLowerCase();
+  return (cat === "Të gjitha" || i.category === cat) && (!q || `${i.title} ${i.description} ${i.category} ${i.author}`.toLowerCase().includes(q));
+}
+
+function render() {
+  const grid = $("grid");
+  grid.replaceChildren();
+  const shown = data.top.map((i, n) => [i, n + 1]).filter(([i]) => matches(i));
+  shown.forEach(([i, n]) => grid.append(card(i, n)));
+  if (!shown.length) grid.append(el("div", { class: "empty" }, data.top.length ? "Asnjë ide nuk përputhet me kërkimin." : "Ende nuk ka ide. Bëhu i pari!"));
+  const filtering = cat !== "Të gjitha" || $("q").value.trim();
+  $("num").hidden = !filtering;
+  $("num").textContent = `${shown.length} ${shown.length === 1 ? "ide e gjetur" : "ide të gjetura"}`;
+
+  const waiting = data.waiting.filter(matches);
+  $("queue").hidden = !data.waiting.length;
+  $("qCount").textContent = data.waiting.length;
+  $("qGrid").replaceChildren(...waiting.map((i, n) => card(i, data.limit + data.waiting.indexOf(i) + 1)));
+
+  const filled = data.top.length;
+  $("filled").textContent = filled;
+  $("barFill").style.width = filled + "%";
+  $("meterText").textContent = filled < 100
+    ? `${100 - filled} vende të lira për ide të reja · ${data.totalSubmissions} dërgime gjithsej`
+    : `Lista është plot! Idetë e reja hyjnë në pritje · ${data.totalSubmissions} dërgime gjithsej`;
+}
+
+function chips() {
+  $("chips").replaceChildren(...CATS.map((c) => {
+    const b = el("button", { class: "chip", type: "button", "aria-pressed": c === cat }, c);
+    b.onclick = () => { cat = c; chips(); render(); };
+    return b;
+  }));
+}
+
+async function load() {
+  try {
+    const r = await fetch("/api/ideas");
+    if (!r.ok) throw new Error();
+    data = await r.json();
+    render();
+  } catch {
+    $("grid").replaceChildren(el("div", { class: "empty" }, "Idetë nuk u ngarkuan. Rifresko faqen."));
+    $("meterText").textContent = "";
+  }
+}
+
+function flash(id) {
+  const c = $("ide-" + id);
+  if (!c) return;
+  c.scrollIntoView({ behavior: "smooth", block: "center" });
+  c.classList.add("flash");
+  setTimeout(() => c.classList.remove("flash"), 2600);
+}
+
+function showResult(kind, title, msg, id) {
+  const r = $("result");
+  r.className = "result show " + kind;
+  r.replaceChildren(el("strong", {}, title), el("span", {}, msg + " "));
+  if (id) {
+    const a = el("a", { href: "#ide-" + id }, "Shiko idenë →");
+    a.onclick = (e) => { e.preventDefault(); cat = "Të gjitha"; $("q").value = ""; chips(); render(); flash(id); };
+    r.append(a);
+  }
+}
+
+$("text").addEventListener("input", (e) => ($("chars").textContent = e.target.value.length));
+$("q").addEventListener("input", render);
+
+$("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = $("text").value.trim();
+  if (text.length < 10) return showResult("error", "Pak më shumë detaje", "Përshkruaje idenë me të paktën 10 shkronja.");
+  const btn = $("send");
+  btn.disabled = true;
+  $("sendLabel").textContent = "AI po e shqyrton…";
+  $("result").className = "result";
+  try {
+    const r = await fetch("/api/ideas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, author: $("author").value }) });
+    const j = await r.json();
+    if (!r.ok) return showResult("error", "Nuk u dërgua", j.error || "Provo përsëri.");
+    await load();
+    if (j.result === "new") {
+      $("text").value = ""; $("chars").textContent = 0;
+      showResult("new", `“${j.idea.title}” u shtua!`, j.inTop ? `Ideja jote është në vendin #${j.rank}.` : "Lista e 100 është plot — ideja jote është në pritje. Mblidh mbështetje që të hyjë!", j.idea.id);
+    } else if (j.result === "duplicate") {
+      $("text").value = ""; $("chars").textContent = 0;
+      showResult("duplicate", "Kjo ide ekziston tashmë", `${j.message} Ideja jote iu shtua si mbështetje “${j.idea.title}” (${j.idea.supporters} mbështetës).`, j.idea.id);
+    } else {
+      showResult("rejected", "Ideja nuk u pranua", j.message);
+    }
+  } catch {
+    showResult("error", "Nuk u dërgua", "Problem me lidhjen. Provo përsëri.");
+  } finally {
+    btn.disabled = false;
+    $("sendLabel").textContent = "Dërgo idenë";
+  }
+});
+
+chips();
+load();
+</script>
+</body>
+</html>
