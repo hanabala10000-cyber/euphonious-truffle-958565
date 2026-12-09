@@ -7,7 +7,14 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["db", "netlify/server", "drizzle.config.ts"]
+  "include": [
+    "db",
+    "netlify/server",
+    "api",
+    "drizzle.config.ts"
+  ]
 }
