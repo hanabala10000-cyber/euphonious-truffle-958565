@@ -212,6 +212,33 @@ async function submitIdea(req: Request) {
   return json({ result: "new", message: review!.reason || "Ideja u shtua në listë.", idea: publicIdea(created), rank, inTop: rank <= TOP_LIMIT }, 201);
 }
 
+
+async function editIdea(id: number, req: Request) {
+  const key = req.headers.get("x-idea-owner-key") || "";
+  if (key.length < 32 || key.length > 128) return json({ error: "Nuk u verifikua pronësia e idesë." }, 403);
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return json({ error: "Të dhëna të pavlefshme." }, 400); }
+  const title = typeof body.title === "string" ? body.title.trim().slice(0, 120) : "";
+  const description = typeof body.description === "string" ? body.description.trim().slice(0, 400) : "";
+  const firstStep = typeof body.firstStep === "string" ? body.firstStep.trim().slice(0, 400) : "";
+  const author = typeof body.author === "string" ? body.author.trim().slice(0, 60) : "";
+  const category = typeof body.category === "string" && CATEGORIES.includes(body.category) ? body.category : "";
+  if (!title || !description || !category) return json({ error: "Plotëso titullin, përshkrimin dhe kategorinë." }, 400);
+  const [updated] = await db.update(ideas).set({ title, description, firstStep, author, category })
+    .where(and(eq(ideas.id, id), eq(ideas.ownerKey, ownerHash(key)), eq(ideas.status, "approved"))).returning();
+  if (!updated) return json({ error: "Ideja nuk u gjet ose nuk është e jotja." }, 404);
+  return json({ idea: publicIdea(updated, true) });
+}
+
+async function deleteIdea(id: number, req: Request) {
+  const key = req.headers.get("x-idea-owner-key") || "";
+  if (key.length < 32 || key.length > 128) return json({ error: "Nuk u verifikua pronësia e idesë." }, 403);
+  const [deleted] = await db.delete(ideas).where(and(eq(ideas.id, id), eq(ideas.ownerKey, ownerHash(key)), eq(ideas.status, "approved"))).returning({ id: ideas.id });
+  if (!deleted) return json({ error: "Ideja nuk u gjet ose nuk është e jotja." }, 404);
+  await db.delete(supports).where(eq(supports.ideaId, id));
+  return json({ deleted: true });
+}
+
 async function supportIdea(id: number, context: Context) {
   const [idea] = await db.select().from(ideas).where(and(eq(ideas.id, id), eq(ideas.status, "approved")));
   if (!idea) return json({ error: "Ideja nuk u gjet." }, 404);
