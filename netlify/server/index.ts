@@ -264,6 +264,9 @@ export default async (req: Request, context: Context) => {
       if (req.method === "POST") return await submitIdea(req);
       return json({ error: "Method not allowed" }, 405);
     }
+    const editMatch = pathname.match(/^\/api\/ideas\/(\d+)$/);
+    if (editMatch && req.method === "PATCH") return await editIdea(Number(editMatch[1]), req);
+    if (editMatch && req.method === "DELETE") return await deleteIdea(Number(editMatch[1]), req);
     const m = pathname.match(/^\/api\/ideas\/(\d+)\/support$/);
     if (m && req.method === "POST") return await supportIdea(Number(m[1]), context);
     return json({ error: "Not found" }, 404);
