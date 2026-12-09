@@ -196,6 +196,8 @@ const CATS = ["Të gjitha","Shkollë","Mjedis","Komunitet","Teknologji","Shënde
 let data = { top: [], waiting: [], limit: 100 };
 let cat = "Të gjitha";
 let supported = new Set();
+function ownerToken() { let token = localStorage.getItem("ide-owner-token"); if (!token) { token = crypto.randomUUID() + crypto.randomUUID(); localStorage.setItem("ide-owner-token", token); } return token; }
+const ownerHeaders = () => ({ "x-idea-owner-key": ownerToken() });
 try { supported = new Set(JSON.parse(localStorage.getItem("ide-mbeshtetur") || "[]")); } catch {}
 const saveSupported = () => { try { localStorage.setItem("ide-mbeshtetur", JSON.stringify([...supported])); } catch {} };
 
@@ -281,7 +283,7 @@ function chips() {
 
 async function load() {
   try {
-    const r = await fetch("/api/ideas");
+    const r = await fetch("/api/ideas", { headers: ownerHeaders() });
     if (!r.ok) throw new Error();
     data = await r.json();
     render();
@@ -322,7 +324,7 @@ $("form").addEventListener("submit", async (e) => {
   $("sendLabel").textContent = "AI po e shqyrton…";
   $("result").className = "result";
   try {
-    const r = await fetch("/api/ideas", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, author: $("author").value }) });
+    const r = await fetch("/api/ideas", { method: "POST", headers: { "content-type": "application/json", ...ownerHeaders() }, body: JSON.stringify({ text, author: $("author").value }) });
     const j = await r.json();
     if (!r.ok) return showResult("error", "Nuk u dërgua", j.error || "Provo përsëri.");
     await load();
