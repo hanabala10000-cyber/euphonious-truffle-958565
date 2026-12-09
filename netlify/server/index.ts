@@ -233,9 +233,11 @@ async function editIdea(id: number, req: Request) {
 async function deleteIdea(id: number, req: Request) {
   const key = req.headers.get("x-idea-owner-key") || "";
   if (key.length < 32 || key.length > 128) return json({ error: "Nuk u verifikua pronësia e idesë." }, 403);
-  const [deleted] = await db.delete(ideas).where(and(eq(ideas.id, id), eq(ideas.ownerKey, ownerHash(key)), eq(ideas.status, "approved"))).returning({ id: ideas.id });
-  if (!deleted) return json({ error: "Ideja nuk u gjet ose nuk është e jotja." }, 404);
+  const [owned] = await db.select({ id: ideas.id }).from(ideas)
+    .where(and(eq(ideas.id, id), eq(ideas.ownerKey, ownerHash(key)), eq(ideas.status, "approved")));
+  if (!owned) return json({ error: "Ideja nuk u gjet ose nuk është e jotja." }, 404);
   await db.delete(supports).where(eq(supports.ideaId, id));
+  await db.delete(ideas).where(eq(ideas.id, id));
   return json({ deleted: true });
 }
 
