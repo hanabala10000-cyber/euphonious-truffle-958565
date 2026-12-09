@@ -7,6 +7,7 @@ export const ideas = pgTable(
   {
     id: serial().primaryKey(),
     originalText: text("original_text").notNull(),
+    ownerKey: text("owner_key"),
     author: text().notNull().default(""),
     title: text().notNull().default(""),
     description: text().notNull().default(""),
