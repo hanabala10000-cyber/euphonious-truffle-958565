@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/api/ideas/:id/support", "destination": "/api/ideas?id=:id&action=support" },
+    { "source": "/api/ideas/:id", "destination": "/api/ideas?id=:id" }
+  ]
+}
