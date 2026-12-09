@@ -11,7 +11,9 @@ const anthropic = new Anthropic();
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
 
-const publicIdea = (i: typeof ideas.$inferSelect) => ({
+const ownerHash = (key: string) => createHash("sha256").update(key).digest("hex");
+
+const publicIdea = (i: typeof ideas.$inferSelect, canEdit = false) => ({
   id: i.id,
   title: i.title,
   description: i.description,
@@ -20,6 +22,7 @@ const publicIdea = (i: typeof ideas.$inferSelect) => ({
   author: i.author,
   supporters: i.supporters,
   createdAt: i.createdAt,
+  canEdit,
 });
 
 const normalize = (s: string) =>
@@ -29,7 +32,9 @@ function voterId(context: Context, scope: string) {
   return createHash("sha256").update(`${context.ip}|${context.site.id}|${scope}`).digest("hex").slice(0, 32);
 }
 
-async function listIdeas() {
+async function listIdeas(req: Request) {
+  const key = req.headers.get("x-idea-owner-key") || "";
+  const hash = key.length >= 32 ? ownerHash(key) : "";
   const all = await db
     .select()
     .from(ideas)
@@ -38,8 +43,8 @@ async function listIdeas() {
   const [{ total }] = await db.select({ total: sql<number>`count(*)::int` }).from(ideas);
   return {
     limit: TOP_LIMIT,
-    top: all.slice(0, TOP_LIMIT).map(publicIdea),
-    waiting: all.slice(TOP_LIMIT).map(publicIdea),
+    top: all.slice(0, TOP_LIMIT).map((i) => publicIdea(i, !!hash && i.ownerKey === hash)),
+    waiting: all.slice(TOP_LIMIT).map((i) => publicIdea(i, !!hash && i.ownerKey === hash)),
     totalSubmissions: total,
     uniqueIdeas: all.length,
   };
@@ -127,6 +132,9 @@ async function submitIdea(req: Request) {
   }
   const text = typeof body.text === "string" ? body.text.trim() : "";
   const author = typeof body.author === "string" ? body.author.trim().slice(0, 60) : "";
+  const ownerToken = req.headers.get("x-idea-owner-key") || "";
+  if (ownerToken.length < 32 || ownerToken.length > 128) return json({ error: "Rifresko faqen dhe provo përsëri." }, 400);
+  const ownerKey = ownerHash(ownerToken);
   if (text.length < 10) return json({ error: "Përshkruaje idenë me të paktën 10 shkronja." }, 400);
   if (text.length > 1000) return json({ error: "Ideja është shumë e gjatë (maks. 1000 shkronja)." }, 400);
 
@@ -189,6 +197,7 @@ async function submitIdea(req: Request) {
       firstStep: (review!.first_step || "").slice(0, 400),
       category,
       status: "approved",
+      ownerKey,
     })
     .returning();
   const [{ rank }] = await db
@@ -224,7 +233,7 @@ export default async (req: Request, context: Context) => {
   const { pathname } = new URL(req.url);
   try {
     if (pathname === "/api/ideas") {
-      if (req.method === "GET") return json(await listIdeas());
+      if (req.method === "GET") return json(await listIdeas(req));
       if (req.method === "POST") return await submitIdea(req);
       return json({ error: "Method not allowed" }, 405);
     }
