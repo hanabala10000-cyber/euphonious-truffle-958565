@@ -1,0 +1,1 @@
+ALTER TABLE "ideas" ADD COLUMN "owner_key" text;
