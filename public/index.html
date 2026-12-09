@@ -112,6 +112,13 @@ textarea:focus,input:focus{border-color:var(--forest-2);outline:none}
 .support:hover{border-color:var(--coral);color:var(--coral)}
 .support[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
 .support svg{width:16px;height:16px}
+.owner-actions{display:flex;gap:8px;margin-top:4px}
+.owner-actions button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600}
+.edit-form{display:grid;gap:8px;padding:12px;background:#f5f2e9;border-radius:14px}
+.edit-form[hidden]{display:none}
+.edit-form input,.edit-form textarea,.edit-form select{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px;background:#fff}
+.edit-form textarea{min-height:70px}
+.edit-buttons{display:flex;gap:8px}
 .empty{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted);border:1.5px dashed var(--line);border-radius:var(--radius)}
 .skeleton{height:220px;border-radius:var(--radius);background:linear-gradient(90deg,#ece7da 0%,#f7f3ea 50%,#ece7da 100%);background-size:200% 100%;animation:sh 1.4s infinite}
 @keyframes sh{to{background-position:-200% 0}}
@@ -242,6 +249,32 @@ function card(idea, rank) {
   };
   foot.append(b);
   a.append(foot);
+  if (idea.canEdit) {
+    const actions = el("div", { class: "owner-actions" });
+    const edit = el("button", { type: "button" }, "✎ Edito");
+    const del = el("button", { type: "button" }, "Fshi");
+    const form = el("form", { class: "edit-form" }); form.hidden = true;
+    const title = el("input", { maxlength: "120", required: "", "aria-label": "Titulli" }); title.value = idea.title;
+    const description = el("textarea", { maxlength: "400", required: "", "aria-label": "Përshkrimi" }); description.value = idea.description;
+    const firstStep = el("textarea", { maxlength: "400", "aria-label": "Hapi i parë" }); firstStep.value = idea.firstStep || "";
+    const author = el("input", { maxlength: "60", "aria-label": "Emri" }); author.value = idea.author || "";
+    const category = el("select", { "aria-label": "Kategoria" });
+    CATS.filter(c => c !== "Të gjitha").forEach(c => { const opt = el("option", { value: c }, c); if (c === idea.category) opt.selected = true; category.append(opt); });
+    const save = el("button", { class: "btn", type: "submit" }, "Ruaj");
+    const cancel = el("button", { type: "button" }, "Anulo");
+    const buttons = el("div", { class: "edit-buttons" }); buttons.append(save, cancel);
+    form.append(title, description, firstStep, category, author, buttons);
+    edit.onclick = () => { form.hidden = !form.hidden; }; cancel.onclick = () => { form.hidden = true; };
+    form.onsubmit = async (ev) => { ev.preventDefault(); save.disabled = true; try {
+      const res = await fetch("/api/ideas/" + idea.id, { method: "PATCH", headers: { ...ownerHeaders(), "content-type": "application/json" }, body: JSON.stringify({ title: title.value, description: description.value, firstStep: firstStep.value, category: category.value, author: author.value }) });
+      const result = await res.json(); if (!res.ok) return alert(result.error || "Nuk u ruajt."); await load();
+    } catch { alert("Problem me lidhjen. Provo përsëri."); } finally { save.disabled = false; } };
+    del.onclick = async () => { if (!confirm("A je i sigurt që dëshiron ta fshish këtë ide?")) return; del.disabled = true; try {
+      const res = await fetch("/api/ideas/" + idea.id, { method: "DELETE", headers: ownerHeaders() });
+      const result = await res.json(); if (!res.ok) return alert(result.error || "Nuk u fshi."); await load();
+    } catch { alert("Problem me lidhjen. Provo përsëri."); } finally { del.disabled = false; } };
+    actions.append(edit, del); a.append(actions, form);
+  }
   return a;
 }
 
